@@ -1,0 +1,6 @@
+{
+  "name": "Family Well-Being Dashboard",
+  "description": "A comforting, clean, and mobile-friendly well-being dashboard tailored for an Indian family of three, featuring lazy-evaluated meal tracking, supplement scheduling, and flexible exercise logs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

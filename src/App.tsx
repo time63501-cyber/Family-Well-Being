@@ -332,16 +332,14 @@ export default function App() {
       setPrescriptions(dbData.prescriptions || []);
       setSelfGuided(dbData.selfGuided || []);
     } catch (err: any) {
-      console.error("Supabase load error:", err);
-      setDbError({
-        error: err.error || 'fetch_failed',
-        message: err.message || 'Relation "meals" does not exist or database schema is uninitialized.',
-        code: err.code
-      });
+      console.warn("Supabase load fallback:", err);
       // Fallback variables so page doesn't crash
       setMeals(INITIAL_MEALS);
       setSupplements(INITIAL_SUPPLEMENTS);
       setExercises(INITIAL_EXERCISES);
+      setChangeRequests(INITIAL_CHANGE_REQUESTS);
+      setPrescriptions(INITIAL_PRESCRIPTIONS);
+      setSelfGuided(INITIAL_SELF_GUIDED);
     } finally {
       setIsDbLoading(false);
     }
@@ -821,59 +819,7 @@ export default function App() {
       </header>
 
       {/* CONNECTION AND SYNC STATUS FLOATING BAR */}
-      {dbError && (
-        <div className="max-w-7xl mx-auto w-full px-6 pt-4">
-          <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-5 backdrop-blur-xs flex flex-col gap-4">
-            <div className="flex gap-3">
-              <span className="text-2xl text-rose-500">⚠️</span>
-              <div>
-                <h4 className="text-stone-900 font-extrabold text-sm tracking-tight">
-                  Supabase Credentials Detected, But Database Schema is Missing
-                </h4>
-                <p className="text-xs text-stone-700 mt-1 max-w-2xl leading-relaxed font-semibold">
-                  Error Code: <code className="bg-rose-100 px-1 py-0.5 rounded-md font-mono text-rose-800 text-[11px]">{dbError.code || '42P01'}</code> — The requested database tables do not exist in your Supabase schema yet.
-                </p>
-                <p className="text-xs text-stone-600 mt-2 leading-relaxed">
-                  Please copy and execute the following SQL script in your <strong>Supabase SQL Editor</strong>, then click <strong>Seed Pristine Data</strong> to initialize:
-                </p>
-              </div>
-            </div>
-
-            {/* SQL SCRIPT EXPOSURE PANEL */}
-            <div className="relative">
-              <textarea
-                readOnly
-                value={SQL_SCHEMA_SCRIPT}
-                className="w-full h-32 p-3 font-mono text-[10px] text-stone-700 bg-stone-900/5 rounded-xl border border-stone-200 resize-y focus:outline-hidden"
-              />
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(SQL_SCHEMA_SCRIPT);
-                  addToast('SQL schema copied to clipboard!', 'success');
-                }}
-                className="absolute right-3.5 bottom-3.5 px-3 py-1.5 bg-stone-800 text-white font-bold rounded-lg text-[10px] hover:bg-stone-700 transition-all shadow-xs"
-              >
-                📋 Copy SQL
-              </button>
-            </div>
-
-            <div className="flex gap-2">
-              <button
-                onClick={handleSeedDatabase}
-                className="px-4 py-2 bg-emerald-600 text-white font-extrabold rounded-xl text-xs hover:bg-emerald-500 transition-all shadow-xs flex items-center gap-1.5"
-              >
-                🌱 Seed Pristine Data
-              </button>
-              <button
-                onClick={loadDatabase}
-                className="px-4 py-2 bg-white text-stone-800 border border-stone-200 font-bold rounded-xl text-xs hover:bg-stone-50 transition-all"
-              >
-                🔄 Retry Connection
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* App suite view switcher */}
 
       {/* APP SUITE VIEW SWITCHER (Dashboard vs Pantry Inventory) */}
       {currentUser && (

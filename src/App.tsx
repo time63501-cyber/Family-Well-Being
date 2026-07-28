@@ -64,7 +64,8 @@ const deduplicateProfiles = (rawProfiles: UserProfile[]): UserProfile[] => {
       result.push({
         ...p,
         id: fixedId,
-        name: cleanName
+        name: cleanName,
+        loginCode: '1990'
       });
     }
   }
@@ -75,7 +76,10 @@ const deduplicateProfiles = (rawProfiles: UserProfile[]): UserProfile[] => {
     if (!seenKeys.has(defaultKey) && !seenIds.has(defaultMember.id)) {
       seenKeys.add(defaultKey);
       seenIds.add(defaultMember.id);
-      result.push(defaultMember);
+      result.push({
+        ...defaultMember,
+        loginCode: '1990'
+      });
     }
   }
 
@@ -200,6 +204,13 @@ export default function App() {
     return saved ? JSON.parse(saved) : null;
   });
 
+  const [pendingAuthTarget, setPendingAuthTarget] = useState<{
+    role: 'admin' | 'member';
+    memberId?: string;
+    name: string;
+  } | null>(null);
+  const [quickAccessPin, setQuickAccessPin] = useState('');
+
   const [profiles, setProfiles] = useState<UserProfile[]>(() => deduplicateProfiles(FAMILY_PROFILES));
   const [meals, setMeals] = useState<Meal[]>([]);
   const [supplements, setSupplements] = useState<Supplement[]>([]);
@@ -252,6 +263,11 @@ export default function App() {
 
   const handleDeleteInventoryItem = (id: string) => {
     setInventory(prev => prev.filter(item => item.id !== id));
+  };
+
+  const handleClearAllInventory = () => {
+    setInventory([]);
+    localStorage.setItem('niramaya_inventory', JSON.stringify([]));
   };
 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -957,6 +973,7 @@ export default function App() {
               onUpdateQuantity={handleUpdateInventoryQuantity}
               onAddItem={handleAddInventoryItem}
               onDeleteItem={handleDeleteInventoryItem}
+              onClearAllInventory={handleClearAllInventory}
               onSync={loadDatabase}
               addToast={addToast}
             />
@@ -1026,8 +1043,8 @@ export default function App() {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => {
-                setCurrentUser({ role: 'admin' });
-                addToast('Logged in as Admin (Master Code: 0000)', 'success');
+                setPendingAuthTarget({ role: 'admin', name: 'Master Admin' });
+                setQuickAccessPin('');
               }}
               className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                 currentUser?.role === 'admin'
@@ -1043,8 +1060,8 @@ export default function App() {
                 <button
                   key={`bottom-profile-${p.id || idx}`}
                   onClick={() => {
-                    setCurrentUser({ role: 'member', memberId: p.id });
-                    addToast(`Logged in as ${p.name} (Code: ${p.loginCode})`, 'success');
+                    setPendingAuthTarget({ role: 'member', memberId: p.id, name: p.name });
+                    setQuickAccessPin('');
                   }}
                   className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1 ${
                     isActive
@@ -1069,6 +1086,77 @@ export default function App() {
           </div>
         </div>
       </div>
+
+      {/* QUICK ACCESS PIN VERIFICATION MODAL */}
+      {pendingAuthTarget && (
+        <div className="fixed inset-0 bg-stone-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-stone-200">
+            <div className="text-center mb-5">
+              <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mx-auto mb-3 font-bold text-xl">
+                🔐
+              </div>
+              <h3 className="text-lg font-bold text-stone-800">
+                Security Passcode
+              </h3>
+              <p className="text-xs text-stone-500 mt-1">
+                Enter password to access <strong>{pendingAuthTarget.name}</strong>
+              </p>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (quickAccessPin.trim() === '1990') {
+                  setCurrentUser({
+                    role: pendingAuthTarget.role,
+                    memberId: pendingAuthTarget.memberId
+                  });
+                  addToast(`Logged in as ${pendingAuthTarget.name}`, 'success');
+                  setPendingAuthTarget(null);
+                  setQuickAccessPin('');
+                } else {
+                  addToast('Incorrect password. Password is 1990 for all.', 'error');
+                }
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1 text-center">
+                  Enter Password (1990)
+                </label>
+                <input
+                  type="password"
+                  autoFocus
+                  maxLength={4}
+                  value={quickAccessPin}
+                  onChange={(e) => setQuickAccessPin(e.target.value)}
+                  placeholder="1990"
+                  className="w-full text-center font-mono text-xl py-3 px-4 border border-stone-200 rounded-xl focus:outline-none focus:border-amber-500 bg-stone-50 text-stone-800 tracking-widest"
+                />
+              </div>
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingAuthTarget(null);
+                    setQuickAccessPin('');
+                  }}
+                  className="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold rounded-xl text-xs transition-all"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 py-2.5 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl text-xs transition-all shadow-xs"
+                >
+                  Unlock
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* TOAST SYSTEM */}
       <ToastContainer toasts={toasts} onRemove={removeToast} />

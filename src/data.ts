@@ -16,7 +16,7 @@ export const FAMILY_PROFILES: UserProfile[] = [
     healthSummary: 'Colon ulcer patient, works in outdoors/40°C environments. Prone to heat stroke and dehydration.',
     nutritionalNeeds: 'Soft, ulcer-friendly, highly-hydrating & cooling foods. Non-spicy, low-acid, low-fiber.',
     fitnessGoals: 'Gentle joint mobility, daily stretching, heat recovery & heart wellness.',
-    loginCode: '1972',
+    loginCode: '1990',
   },
   {
     id: 'sunita-2',
@@ -28,7 +28,7 @@ export const FAMILY_PROFILES: UserProfile[] = [
     healthSummary: 'History of fractures, generalized body pain, chronic sleep issues.',
     nutritionalNeeds: 'Bone-density support diet, rich in calcium & magnesium. Anti-inflammatory spices (haldi, ginger).',
     fitnessGoals: 'Bone strengthening (chair yoga, light resistance bands), sleep quality improvement.',
-    loginCode: '1973',
+    loginCode: '1990',
   },
   {
     id: 'goutham-3',
@@ -40,7 +40,7 @@ export const FAMILY_PROFILES: UserProfile[] = [
     healthSummary: 'Skinny-fat phenotype (low muscle, high visceral fat). CA student sitting long hours; bad desk posture. Golden rules: 1) Attach a performance protein "topper" to every household meal. 2) Strategic carb tapering post-7:00 PM. 3) NEAT breaks every 45-60 mins.',
     nutritionalNeeds: 'Performance & Arm Hypertrophy Diet: 120g protein target. Gut-sweeper (Chia/Sabja + Dates & Almonds at 7:30 AM), Satiety bridge (Sprouted Moong/Chana at 12:30 PM), Low-GI Sattu drink (5:30 PM). Post-7 PM workout protein toppers: Group A (Chicken/Fish + Egg whites) / Group B (Soya Chunks + Greek Yogurt/Paneer). Tapered evening carbs.',
     fitnessGoals: 'Arm Hypertrophy & 7-Day Dumbbell Split (7:00 PM), Desk Posture Warmup (6:45 PM), and NEAT Squat/Pacing Breaks every 45-60 mins during CA study.',
-    loginCode: '2005',
+    loginCode: '1990',
   },
 ];
 
@@ -381,87 +381,6 @@ export const INITIAL_SELF_GUIDED: SelfGuidedItem[] = [
   },
 ];
 
-export const INITIAL_INVENTORY: InventoryItem[] = [
-  {
-    id: 'inv-1',
-    name: 'Pea / Plant Protein Isolate',
-    category: 'protein',
-    currentQuantity: 250,
-    unit: 'g',
-    minThreshold: 300,
-    notes: 'For Goutham (120g protein goal, acne-safe isolate)',
-    lastUpdated: '2026-07-28'
-  },
-  {
-    id: 'inv-2',
-    name: 'Eggs (Farm Fresh)',
-    category: 'groceries',
-    currentQuantity: 6,
-    unit: 'pcs',
-    minThreshold: 12,
-    notes: 'Egg whites for post-workout hypertrophy meals',
-    lastUpdated: '2026-07-28'
-  },
-  {
-    id: 'inv-3',
-    name: 'Chia & Basil (Sabja) Seeds',
-    category: 'groceries',
-    currentQuantity: 500,
-    unit: 'g',
-    minThreshold: 100,
-    notes: 'Gut-Sweeper morning drink (7:30 AM)',
-    lastUpdated: '2026-07-28'
-  },
-  {
-    id: 'inv-4',
-    name: 'Roasted Chana Sattu Powder',
-    category: 'groceries',
-    currentQuantity: 800,
-    unit: 'g',
-    minThreshold: 200,
-    notes: 'Pre-workout low-GI Sattu drink (5:30 PM)',
-    lastUpdated: '2026-07-28'
-  },
-  {
-    id: 'inv-5',
-    name: 'Soya Chunks',
-    category: 'groceries',
-    currentQuantity: 1000,
-    unit: 'g',
-    minThreshold: 300,
-    notes: 'Vegetarian protein topper for household meals',
-    lastUpdated: '2026-07-28'
-  },
-  {
-    id: 'inv-6',
-    name: 'Greek Yogurt (Hung Curd)',
-    category: 'groceries',
-    currentQuantity: 2,
-    unit: 'tubs (200g)',
-    minThreshold: 2,
-    notes: 'Casein overnight repair for Group B days',
-    lastUpdated: '2026-07-28'
-  },
-  {
-    id: 'inv-7',
-    name: 'Calcium + Vit D3 Tablets',
-    category: 'supplements',
-    currentQuantity: 15,
-    unit: 'tablets',
-    minThreshold: 10,
-    notes: 'Sunita & Rajesh evening supplement',
-    lastUpdated: '2026-07-28'
-  },
-  {
-    id: 'inv-8',
-    name: 'Soaked Almonds & Dates',
-    category: 'groceries',
-    currentQuantity: 300,
-    unit: 'g',
-    minThreshold: 100,
-    notes: 'Brain energy for morning study block',
-    lastUpdated: '2026-07-28'
-  }
-];
+export const INITIAL_INVENTORY: InventoryItem[] = [];
 
 

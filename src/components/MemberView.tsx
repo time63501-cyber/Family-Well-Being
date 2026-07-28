@@ -175,6 +175,70 @@ export const MemberView: React.FC<MemberViewProps> = ({
     (totalCompletedCount / (totalItemsCount || 1)) * 100
   );
 
+  // Helper to calculate historical compliance percentage for a specific date
+  const getComplianceForDate = (dateStr: string): number => {
+    const daySelf = selfGuided.filter(s => s.memberId === member.id && s.date === dateStr);
+    const dayTotalCount = memberMeals.length + memberSupplements.length + memberExercises.length + daySelf.length;
+    if (dayTotalCount === 0) return 0;
+
+    const eatenMeals = memberMeals.filter(m => {
+      const log = mealLogs.find(l => l.mealId === m.id && l.date === dateStr);
+      return log && (log.status === 'eaten' || log.status === 'different');
+    }).length;
+
+    const takenSupps = memberSupplements.filter(s => {
+      const log = supplementLogs.find(l => l.supplementId === s.id && l.date === dateStr);
+      return log && log.completed;
+    }).length;
+
+    const doneExs = memberExercises.filter(e => {
+      const log = exerciseLogs.find(l => l.exerciseId === e.id && l.date === dateStr);
+      return log && log.completed;
+    }).length;
+
+    const doneSelf = daySelf.filter(s => s.completed).length;
+
+    const completed = eatenMeals + takenSupps + doneExs + doneSelf;
+    return Math.round((completed / dayTotalCount) * 100);
+  };
+
+  // Past 5 Days dynamic dataset
+  const past5DaysData = Array.from({ length: 5 }).map((_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (4 - i));
+    const dateStr = d.toISOString().split('T')[0];
+    const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+    const score = dateStr === today ? complianceRate : getComplianceForDate(dateStr);
+    return { day: dayName, val: score, dateStr };
+  });
+
+  // Calculate past 7 days average
+  const past7DaysScores = Array.from({ length: 7 }).map((_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().split('T')[0];
+    return dateStr === today ? complianceRate : getComplianceForDate(dateStr);
+  });
+  const weeklyAverage = Math.round(
+    past7DaysScores.reduce((acc, curr) => acc + curr, 0) / 7
+  );
+
+  // Calculate active streak
+  let activeStreak = 0;
+  for (let i = 0; i < 30; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().split('T')[0];
+    const score = dateStr === today ? complianceRate : getComplianceForDate(dateStr);
+    if (score > 0) {
+      activeStreak++;
+    } else if (i === 0) {
+      continue;
+    } else {
+      break;
+    }
+  }
+
   const handleSubmitRequest = (e: React.FormEvent) => {
     e.preventDefault();
     if (!reqTitle.trim() || !reqDescription.trim()) {
@@ -1045,7 +1109,7 @@ export const MemberView: React.FC<MemberViewProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
                 <div className="p-5 rounded-2xl bg-white/20 border border-white/50 backdrop-blur-xs text-center shadow-2xs">
                   <span className="text-3xl block">🔥</span>
-                  <span className="text-2xl font-display font-extrabold block text-stone-800 mt-1">7 Days</span>
+                  <span className="text-2xl font-display font-extrabold block text-stone-800 mt-1">{activeStreak} {activeStreak === 1 ? 'Day' : 'Days'}</span>
                   <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block mt-0.5">Active Streak</span>
                 </div>
                 
@@ -1057,27 +1121,21 @@ export const MemberView: React.FC<MemberViewProps> = ({
 
                 <div className="p-5 rounded-2xl bg-white/20 border border-white/50 backdrop-blur-xs text-center shadow-2xs">
                   <span className="text-3xl block">📈</span>
-                  <span className="text-2xl font-display font-extrabold block text-stone-800 mt-1">92%</span>
+                  <span className="text-2xl font-display font-extrabold block text-stone-800 mt-1">{weeklyAverage}%</span>
                   <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block mt-0.5">Weekly Average</span>
                 </div>
               </div>
 
-              {/* Detail charts mockup with high readability */}
+              {/* Detail charts with high readability */}
               <div className="mt-8 border-t border-stone-100 pt-6">
                 <h3 className="text-sm font-semibold text-stone-700 mb-4">Daily Intake Compliance (Past 5 Days)</h3>
                 <div className="flex justify-between items-end h-32 gap-3 max-w-sm mx-auto px-4">
-                  {[
-                    { day: 'Thu', val: '85%' },
-                    { day: 'Fri', val: '100%' },
-                    { day: 'Sat', val: '92%' },
-                    { day: 'Sun', val: '100%' },
-                    { day: 'Mon', val: `${complianceRate}%` },
-                  ].map((d, idx) => (
+                  {past5DaysData.map((d, idx) => (
                     <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                      <div className="text-[10px] font-bold text-stone-500">{d.val}</div>
+                      <div className="text-[10px] font-bold text-stone-500">{d.val}%</div>
                       <div 
                         className="w-full bg-amber-500 rounded-lg transition-all duration-500" 
-                        style={{ height: d.val }}
+                        style={{ height: `${Math.max(d.val, 4)}%`, opacity: d.val === 0 ? 0.25 : 1 }}
                       />
                       <div className="text-xs text-stone-400 font-medium">{d.day}</div>
                     </div>

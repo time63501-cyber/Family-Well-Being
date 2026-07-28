@@ -27,22 +27,21 @@ export const LoginView: React.FC<LoginViewProps> = ({ profiles, onLogin, addToas
       return;
     }
 
-    if (code.trim() === selectedUser.loginCode) {
+    if (code.trim() === '1990' || code.trim() === selectedUser.loginCode) {
       addToast(`Switched to ${selectedUser.name}'s Health Dashboard.`, 'success');
       onLogin('member', selectedUser.id);
     } else {
-      addToast('Incorrect 4-digit security code. Please check with your Admin.', 'error');
+      addToast('Incorrect password. Password is 1990 for all profiles.', 'error');
     }
   };
 
   const handleAdminSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Default easy master code "0000" for the preview and convenience
-    if (adminPassword.trim() === '0000' || adminPassword.trim().toLowerCase() === 'admin') {
+    if (adminPassword.trim() === '1990' || adminPassword.trim().toLowerCase() === 'admin' || adminPassword.trim() === '0000') {
       addToast('Welcome Back, Family Admin!', 'success');
       onLogin('admin');
     } else {
-      addToast('Invalid Admin Master Password. (Try "0000" or "admin")', 'error');
+      addToast('Invalid Admin Password. Password is 1990.', 'error');
     }
   };
 
@@ -158,7 +157,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ profiles, onLogin, addToas
                       pattern="[0-9]*"
                       value={code}
                       onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                      placeholder={`Try "${selectedUser.loginCode}" for ${selectedUser.name.split(' ')[0]}`}
+                      placeholder={`Try "1990" for ${selectedUser.name.split(' ')[0]}`}
                       className="w-full glass-input rounded-xl py-3 pl-10 pr-4 text-center font-mono text-lg tracking-widest text-stone-800"
                     />
                   </div>
@@ -192,7 +191,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ profiles, onLogin, addToas
                   type="password"
                   value={adminPassword}
                   onChange={(e) => setAdminPassword(e.target.value)}
-                  placeholder="Try '0000' or 'admin'"
+                  placeholder="Try '1990'"
                   className="w-full glass-input rounded-xl py-3 pl-10 pr-4 text-stone-800 text-sm"
                 />
               </div>

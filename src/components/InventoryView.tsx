@@ -32,6 +32,7 @@ interface InventoryViewProps {
   onUpdateQuantity?: (id: string, delta: number) => void;
   onAddItem: (item: Omit<InventoryItem, 'id' | 'lastUpdated'>) => void;
   onDeleteItem: (id: string) => void;
+  onClearAllInventory?: () => void;
   onSync?: () => Promise<void> | void;
   addToast: (text: string, type: 'success' | 'error' | 'info') => void;
 }
@@ -43,6 +44,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
   onUpdateQuantity,
   onAddItem,
   onDeleteItem,
+  onClearAllInventory,
   onSync,
   addToast
 }) => {
@@ -213,6 +215,22 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {itemList.length > 0 && onClearAllInventory && (
+              <button
+                onClick={() => {
+                  if (window.confirm('Are you sure you want to clear all inventory items to start fresh?')) {
+                    onClearAllInventory();
+                    addToast('All inventory items cleared! You can now add your own items.', 'info');
+                  }
+                }}
+                className="px-4 py-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold rounded-2xl shadow-xs transition-all flex items-center justify-center gap-2 hover:scale-102 touch-target"
+                title="Wipe inventory list to start fresh"
+              >
+                <Trash2 className="w-4 h-4 text-rose-600" />
+                <span>Clear All Items</span>
+              </button>
+            )}
+
             <button
               onClick={handleSyncClick}
               disabled={isSyncing}
@@ -220,7 +238,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
               className="px-4 py-3 bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 border border-amber-500/30 font-extrabold rounded-2xl shadow-xs transition-all flex items-center justify-center gap-2 hover:scale-102 touch-target disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 text-amber-700 ${isSyncing ? 'animate-spin' : ''}`} />
-              <span>{isSyncing ? 'Syncing...' : 'Sync Inventory'}</span>
+              <span>{isSyncing ? 'Sync Inventory' : 'Sync Inventory'}</span>
             </button>
 
             <button

@@ -31,7 +31,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ profiles, onLogin, addToas
       addToast(`Switched to ${selectedUser.name}'s Health Dashboard.`, 'success');
       onLogin('member', selectedUser.id);
     } else {
-      addToast('Incorrect password. Password is 1990 for all profiles.', 'error');
+      addToast('Incorrect 4-digit passcode. Please try again.', 'error');
     }
   };
 
@@ -41,7 +41,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ profiles, onLogin, addToas
       addToast('Welcome Back, Family Admin!', 'success');
       onLogin('admin');
     } else {
-      addToast('Invalid Admin Password. Password is 1990.', 'error');
+      addToast('Invalid admin password. Please try again.', 'error');
     }
   };
 
@@ -157,12 +157,12 @@ export const LoginView: React.FC<LoginViewProps> = ({ profiles, onLogin, addToas
                       pattern="[0-9]*"
                       value={code}
                       onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                      placeholder={`Try "1990" for ${selectedUser.name.split(' ')[0]}`}
+                      placeholder="••••"
                       className="w-full glass-input rounded-xl py-3 pl-10 pr-4 text-center font-mono text-lg tracking-widest text-stone-800"
                     />
                   </div>
                   <p className="text-[11px] text-stone-400 mt-1 text-center">
-                    (Mid-50s friendly: simple pin codes assigned by Admin)
+                    Enter your assigned 4-digit security PIN
                   </p>
                 </div>
 
@@ -191,7 +191,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ profiles, onLogin, addToas
                   type="password"
                   value={adminPassword}
                   onChange={(e) => setAdminPassword(e.target.value)}
-                  placeholder="Try '1990'"
+                  placeholder="Enter admin password"
                   className="w-full glass-input rounded-xl py-3 pl-10 pr-4 text-stone-800 text-sm"
                 />
               </div>

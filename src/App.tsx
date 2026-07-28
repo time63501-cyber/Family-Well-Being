@@ -204,13 +204,6 @@ export default function App() {
     return saved ? JSON.parse(saved) : null;
   });
 
-  const [pendingAuthTarget, setPendingAuthTarget] = useState<{
-    role: 'admin' | 'member';
-    memberId?: string;
-    name: string;
-  } | null>(null);
-  const [quickAccessPin, setQuickAccessPin] = useState('');
-
   const [profiles, setProfiles] = useState<UserProfile[]>(() => deduplicateProfiles(FAMILY_PROFILES));
   const [meals, setMeals] = useState<Meal[]>([]);
   const [supplements, setSupplements] = useState<Supplement[]>([]);
@@ -828,27 +821,8 @@ export default function App() {
       </header>
 
       {/* CONNECTION AND SYNC STATUS FLOATING BAR */}
-      <div className="max-w-7xl mx-auto w-full px-6 pt-4">
-        {isDbLoading ? (
-          <div className="flex items-center gap-2 text-stone-500 text-xs font-medium animate-pulse">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
-            Synchronizing live database stream from Supabase...
-          </div>
-        ) : !supabaseStatus.configured ? (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4.5 backdrop-blur-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex gap-3">
-              <span className="text-2xl">⚡</span>
-              <div>
-                <h4 className="text-stone-800 font-bold text-sm tracking-tight flex items-center gap-1.5">
-                  Offline Development Mode <span className="px-1.5 py-0.5 bg-stone-800 text-[10px] text-white rounded-md font-mono uppercase font-bold tracking-wider">Default</span>
-                </h4>
-                <p className="text-xs text-stone-600 mt-1 max-w-2xl leading-relaxed">
-                  Provide your <code className="bg-stone-100 px-1 py-0.5 rounded-sm font-mono text-amber-800">SUPABASE_URL</code> and <code className="bg-stone-100 px-1 py-0.5 rounded-sm font-mono text-amber-800">SUPABASE_ANON_KEY</code> in the <strong>Secrets Settings</strong> of your AI Studio interface to instantly unlock real-time database storage.
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : dbError ? (
+      {dbError && (
+        <div className="max-w-7xl mx-auto w-full px-6 pt-4">
           <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-5 backdrop-blur-xs flex flex-col gap-4">
             <div className="flex gap-3">
               <span className="text-2xl text-rose-500">⚠️</span>
@@ -898,30 +872,8 @@ export default function App() {
               </button>
             </div>
           </div>
-        ) : (
-          <div className="rounded-2xl border border-emerald-100 bg-emerald-50/30 p-3.5 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span className="text-[11px] text-emerald-800 font-extrabold uppercase tracking-wider">
-                Connected to Supabase
-              </span>
-              <span className="hidden md:inline text-xs text-emerald-600/80 font-medium">
-                • Store & Fetch operations active on live PostgreSQL clusters
-              </span>
-            </div>
-
-            <button
-              onClick={handleSeedDatabase}
-              className="px-2.5 py-1 text-[10px] bg-emerald-800/10 hover:bg-emerald-800/20 text-emerald-800 font-bold rounded-lg transition-all border border-emerald-800/25"
-            >
-              🌱 Refresh Seed Data
-            </button>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* APP SUITE VIEW SWITCHER (Dashboard vs Pantry Inventory) */}
       {currentUser && (
@@ -1029,134 +981,6 @@ export default function App() {
           )
         )}
       </main>
-
-      {/* DEMO CONTROLS FLOATING BAR - ESSENTIAL FOR FAST ASSESSMENT AND INTERACTIVE REVIEWS */}
-      <div className="fixed bottom-0 left-0 right-0 bg-stone-900 text-white/90 border-t border-stone-800 p-4 z-40 shadow-xl backdrop-blur-sm">
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="p-1 bg-amber-500/20 text-amber-400 rounded-md font-bold text-[10px]">PREVIEW TOOLS</span>
-            <span className="text-stone-300 font-medium leading-relaxed">
-              Fast role switching to inspect individual configurations:
-            </span>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => {
-                setPendingAuthTarget({ role: 'admin', name: 'Master Admin' });
-                setQuickAccessPin('');
-              }}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
-                currentUser?.role === 'admin'
-                  ? 'bg-amber-500 text-stone-950 shadow-xs'
-                  : 'bg-stone-800 text-stone-300 hover:bg-stone-700'
-              }`}
-            >
-              🛡️ Admin
-            </button>
-            {profiles.map((p, idx) => {
-              const isActive = currentUser?.role === 'member' && currentUser?.memberId === p.id;
-              return (
-                <button
-                  key={`bottom-profile-${p.id || idx}`}
-                  onClick={() => {
-                    setPendingAuthTarget({ role: 'member', memberId: p.id, name: p.name });
-                    setQuickAccessPin('');
-                  }}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1 ${
-                    isActive
-                      ? 'bg-white text-stone-950 shadow-xs font-bold'
-                      : 'bg-stone-800 text-stone-300 hover:bg-stone-700'
-                  }`}
-                >
-                  <span>{p.avatar}</span>
-                  <span>{p.name.split(' ')[0]}</span>
-                </button>
-              );
-            })}
-            <button
-              onClick={() => {
-                setCurrentUser(null);
-                addToast('Logged out of session.', 'info');
-              }}
-              className="px-3 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 rounded-lg font-semibold transition-all border border-rose-900/40"
-            >
-              🚪 Reset
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* QUICK ACCESS PIN VERIFICATION MODAL */}
-      {pendingAuthTarget && (
-        <div className="fixed inset-0 bg-stone-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-stone-200">
-            <div className="text-center mb-5">
-              <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mx-auto mb-3 font-bold text-xl">
-                🔐
-              </div>
-              <h3 className="text-lg font-bold text-stone-800">
-                Security Passcode
-              </h3>
-              <p className="text-xs text-stone-500 mt-1">
-                Enter password to access <strong>{pendingAuthTarget.name}</strong>
-              </p>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (quickAccessPin.trim() === '1990') {
-                  setCurrentUser({
-                    role: pendingAuthTarget.role,
-                    memberId: pendingAuthTarget.memberId
-                  });
-                  addToast(`Logged in as ${pendingAuthTarget.name}`, 'success');
-                  setPendingAuthTarget(null);
-                  setQuickAccessPin('');
-                } else {
-                  addToast('Incorrect password. Password is 1990 for all.', 'error');
-                }
-              }}
-              className="space-y-4"
-            >
-              <div>
-                <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1 text-center">
-                  Enter Password (1990)
-                </label>
-                <input
-                  type="password"
-                  autoFocus
-                  maxLength={4}
-                  value={quickAccessPin}
-                  onChange={(e) => setQuickAccessPin(e.target.value)}
-                  placeholder="1990"
-                  className="w-full text-center font-mono text-xl py-3 px-4 border border-stone-200 rounded-xl focus:outline-none focus:border-amber-500 bg-stone-50 text-stone-800 tracking-widest"
-                />
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPendingAuthTarget(null);
-                    setQuickAccessPin('');
-                  }}
-                  className="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold rounded-xl text-xs transition-all"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl text-xs transition-all shadow-xs"
-                >
-                  Unlock
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* TOAST SYSTEM */}
       <ToastContainer toasts={toasts} onRemove={removeToast} />
